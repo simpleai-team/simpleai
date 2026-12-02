@@ -27,7 +27,10 @@ def revise(domains, arc, constraints):
     modified = False
 
     for neighbors, constraint in related_constraints:
-        for x_value in domains[x]:
+        # iterate over a copy, because values are removed from domains[x]
+        # inside the loop (removing from a list while iterating over it skips
+        # the element right after each removed one)
+        for x_value in domains[x][:]:
             constraint_results = (_call_constraint({x: x_value, y: y_value},
                                                    neighbors, constraint)
                                   for y_value in domains[y])

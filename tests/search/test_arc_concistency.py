@@ -60,6 +60,13 @@ class TestReviseDomain(unittest.TestCase):
         self.assertTrue(result)
         self.assertEqual(domains['A'], [1, 2])
 
+    def test_consecutive_values_without_match_are_all_removed(self):
+        # values were removed from the domain while iterating over it, so the
+        # value right after each removed one was skipped and never checked
+        result, domains = self.revise([3, 4, 1, 2], [1, 4])
+        self.assertTrue(result)
+        self.assertEqual(domains['A'], [1, 2])
+
 
 class TestAC3(unittest.TestCase):
     def ac3(self, domain_a, domain_b):
@@ -99,3 +106,26 @@ class TestAC3(unittest.TestCase):
         result = arc_consistency_3(domains, constraints)
 
         self.assertFalse(result)
+
+    def test_unsolvable_problem_is_detected_regardless_of_arc_order(self):
+        # B=1 forces C=1, which forces A=1, but A-B only allows A=2, so there
+        # is no solution. When revise skipped values, AC3 returned True for
+        # some processing orders of the (unordered) pending arcs set, so with
+        # string variable names the result depended on PYTHONHASHSEED.
+        # Integer names have stable hashes, so trying several labelings
+        # deterministically exercises several processing orders.
+        from itertools import permutations
+
+        def allowed(*pairs):
+            return lambda variables, values: values in pairs
+
+        for a, b, c in permutations(range(1, 6), 3):
+            domains = {a: [2, 3, 1], b: [1, 3], c: [2, 3, 1]}
+            constraints = [((a, b), allowed((2, 1))),
+                           ((b, c), allowed((1, 1))),
+                           ((a, c), allowed((1, 1), (2, 3), (3, 2)))]
+
+            result = arc_consistency_3(domains, constraints)
+
+            self.assertFalse(result, 'wrong result with A, B, C = %s, %s, %s'
+                                     % (a, b, c))
