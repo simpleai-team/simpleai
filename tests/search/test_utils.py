@@ -92,6 +92,9 @@ class TestArgMax(unittest.TestCase):
     def test_return_max(self):
         self.assertEqual('a', argmax(['a', 'b'], lambda x: self.d[x]))
 
+    def test_generator(self):
+        self.assertEqual('a', argmax((x for x in 'ab'), self.d.get))
+
     def test_random_tie(self):
         a = 0
         for x in range(100):
@@ -109,6 +112,9 @@ class TestArgMin(unittest.TestCase):
 
     def test_return_max(self):
         self.assertEqual('b', argmin(['c', 'b'], lambda x: self.d[x]))
+
+    def test_iterator(self):
+        self.assertEqual('b', argmin(iter('cb'), self.d.get))
 
     def test_random_tie(self):
         a = 0
