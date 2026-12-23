@@ -83,9 +83,10 @@ class InverseTransformSampler(object):
 
 
 def _generic_arg(iterable, function, better_function):
-    values = [function(x) for x in iterable]
+    items = list(iterable)
+    values = [function(x) for x in items]
     better_value = better_function(values)
-    candidates = [x for x, value in zip(iterable, values) if value == better_value]
+    candidates = [x for x, value in izip(items, values) if value == better_value]
     return random.choice(candidates)
 
 
