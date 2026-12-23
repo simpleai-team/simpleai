@@ -236,7 +236,15 @@ def convert_to_binary(variables, domains, constraints):
         hidden = 'hidden%d' % last
         new_variables.append(hidden)
         last += 1
-        new_domains[hidden] = [t for t in product(*map(domains.get, vars_)) if const(vars_, t)]
-        for var in vars_:
+        # Choose each variable once, even if the predicate uses it in
+        # several positions. Keep the original tuple layout for wdiff.
+        distinct = tuple(dict.fromkeys(vars_))
+        candidates = product(*map(domains.get, distinct))
+        if len(distinct) != len(vars_):
+            indices = {var: i for i, var in enumerate(distinct)}
+            positions = tuple(indices[var] for var in vars_)
+            candidates = (tuple(row[i] for i in positions) for row in candidates)
+        new_domains[hidden] = [t for t in candidates if const(vars_, t)]
+        for var in distinct:
             new_constraints.append(((hidden, var), wdiff(vars_)))
     return new_variables, new_domains, new_constraints
